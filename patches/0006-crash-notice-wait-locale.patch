@@ -1,0 +1,62 @@
+diff --git a/apps/desktop/src/store/crash-recovery-notice.ts b/apps/desktop/src/store/crash-recovery-notice.ts
+index 8fd6ff1152..3fedd2d708 100644
+--- a/apps/desktop/src/store/crash-recovery-notice.ts
++++ b/apps/desktop/src/store/crash-recovery-notice.ts
+@@ -1,4 +1,5 @@
+ import { translateNow } from '@/i18n'
++import { getRuntimeI18nLocale } from '@/i18n/runtime'
+ import { notify } from '@/store/notifications'
+ 
+ // Where a person gets help with a crash they cannot explain. Opening it sends nothing.
+@@ -41,6 +42,36 @@ function showNotice(notice: CrashRecoveryNotice) {
+   })
+ }
+ 
++let localeReadyPromise: Promise<void> | null = null
++
++/** The language (and a backend pack) lands a moment after startup; wait for a non-English locale (max 20s, once)
++ *  so startup notices speak the app's language. */
++export function localeReady(): Promise<void> {
++  localeReadyPromise ??= new Promise(resolve => {
++    const started = Date.now()
++
++    const tick = () => {
++      if (getRuntimeI18nLocale() !== 'en') {
++        setTimeout(resolve, 400)
++
++        return
++      }
++
++      if (Date.now() - started > 20_000) {
++        resolve()
++
++        return
++      }
++
++      setTimeout(tick, 400)
++    }
++
++    tick()
++  })
++
++  return localeReadyPromise
++}
++
+ /** Ask the main process once per renderer load what Hermes recovered from, and say so. */
+ export async function showCrashRecoveryNotices(): Promise<void> {
+   const take = window.hermesDesktop?.takeCrashRecoveryNotices
+@@ -50,7 +81,13 @@ export async function showCrashRecoveryNotices(): Promise<void> {
+   }
+ 
+   try {
+-    for (const notice of await take()) {
++    const notices = await take()
++
++    if (notices.length) {
++      await localeReady()
++    }
++
++    for (const notice of notices) {
+       showNotice(notice)
+     }
+   } catch {

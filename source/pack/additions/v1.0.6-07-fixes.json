@@ -1,0 +1,7 @@
+{
+"assistant.thread.errorAuthKinds.api_key.body": "Kayıtlı anahtar geçersiz veya iptal edilmiş. Güncelleyin, ardından mesajınızı yeniden gönderin.",
+"assistant.thread.errorCodes.auth.body": "Kayıtlı anahtar geçersiz veya iptal edilmiş. Güncelleyin, ardından mesajınızı yeniden gönderin.",
+"assistant.thread.errorCodes.auth_permanent.body": "Kayıtlı anahtar geçersiz veya iptal edilmiş. Güncelleyin, ardından mesajınızı yeniden gönderin.",
+"commandCenter.generatePet.hatchRow": "{2} karenin {1}. karesi çiziliyor…",
+"redesign.cloudMachines.errors.insufficient_balance": "Bir makineyi başlatmak için yeterli bakiye gerekir. Nous Portal'da kredi ekleyin ve yeniden deneyin."
+}

@@ -1,0 +1,23 @@
+diff --git a/apps/desktop/src/app/chat/composer/portal/portal-placeholder.tsx b/apps/desktop/src/app/chat/composer/portal/portal-placeholder.tsx
+index a1d66593dd..9092bb7a23 100644
+--- a/apps/desktop/src/app/chat/composer/portal/portal-placeholder.tsx
++++ b/apps/desktop/src/app/chat/composer/portal/portal-placeholder.tsx
+@@ -85,7 +85,17 @@ function renderStarter(starter: unknown, name: string): null | string {
+ /** The starter lines to rotate: the catalog's own when it is a non-empty array, else the bundled
+  *  English ones. Entries a pack left as text still render; broken shapes cannot crash the composer. */
+ function portalStarterLines(configured: unknown, name: string): string[] {
+-  const rendered = (Array.isArray(configured) ? configured : [])
++  // A flat language pack cannot carry arrays: it arrives as { '0': text, '1': text }. Read those in order.
++  const entries = Array.isArray(configured)
++    ? configured
++    : configured && typeof configured === 'object'
++      ? Object.keys(configured)
++          .filter(key => /^\d+$/.test(key))
++          .sort((a, b) => Number(a) - Number(b))
++          .map(key => (configured as Record<string, unknown>)[key])
++      : []
++
++  const rendered = entries
+     .map(starter => renderStarter(starter, name))
+     .filter((line): line is string => line !== null)
+ 

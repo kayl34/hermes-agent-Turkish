@@ -1,0 +1,1120 @@
+diff --git a/apps/desktop/src/app/chat/session-tile.tsx b/apps/desktop/src/app/chat/session-tile.tsx
+index 5c648e6ecc..f54a0e1b98 100644
+--- a/apps/desktop/src/app/chat/session-tile.tsx
++++ b/apps/desktop/src/app/chat/session-tile.tsx
+@@ -40,7 +40,7 @@ import {
+ import { type MenuKit } from '@/components/ui/actions-menu'
+ import { Button } from '@/components/ui/button'
+ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+-import { runtimeTranslations, useI18n } from '@/i18n'
++import { runtimeTranslations, translateNow, useI18n } from '@/i18n'
+ import type { ChatMessage } from '@/lib/chat-messages'
+ import { NEW_SESSION_TITLE, sessionTitle } from '@/lib/chat-runtime'
+ import { createComposerAttachmentScope, draftTitleFor, takeSessionDraft } from '@/store/composer'
+@@ -595,9 +595,8 @@ export function SessionTilePane({ storedSessionId }: { storedSessionId: string }
+     return (
+       <div className="grid h-full place-items-center p-4">
+         <div className="max-w-[24rem] space-y-2 text-center font-mono text-[11px]">
+-          {/* Classic keeps its fixed English; the redesign speaks the app's language. */}
+           <div className="text-(--ui-danger,#f87171)">
+-            {portal ? t.desktop.sessionOpenFailed : "Couldn't open this session"}
++            {portal ? t.desktop.sessionOpenFailed : translateNow('settings.misc.tileOpenFailed')}
+           </div>
+           <div className="break-words text-(--ui-text-quaternary)">{tile.error}</div>
+           <Button onClick={() => patchSessionTile(storedSessionId, { error: undefined })} size="sm" variant="outline">
+diff --git a/apps/desktop/src/app/pet-generate/components/generate-unavailable.tsx b/apps/desktop/src/app/pet-generate/components/generate-unavailable.tsx
+index 465dbc6671..b76f2bafa0 100644
+--- a/apps/desktop/src/app/pet-generate/components/generate-unavailable.tsx
++++ b/apps/desktop/src/app/pet-generate/components/generate-unavailable.tsx
+@@ -1,6 +1,7 @@
+ import { Button } from '@/components/ui/button'
+ import { ExternalLink } from '@/lib/external-link'
+ import { PawPrint, Settings2 } from '@/lib/icons'
++import { translateNow } from '@/i18n'
+ 
+ interface GenerateUnavailableProps {
+   onSetup: () => void
+@@ -17,18 +18,18 @@ export function GenerateUnavailable({ onSetup }: GenerateUnavailableProps) {
+       </span>
+       <div className="space-y-1.5">
+         <p className="text-[length:var(--conversation-text-font-size)] font-semibold">
+-          Add an image backend to generate
++          {translateNow('settings.misc.petUnavailTitle')}
+         </p>
+         <p className="mx-auto max-w-[19rem] text-[length:var(--conversation-caption-font-size)] leading-relaxed text-(--ui-text-tertiary)">
+-          Hatching a custom pet needs a provider that can ground on a reference image.
++          {translateNow('settings.misc.petUnavailDesc')}
+         </p>
+       </div>
+       <Button onClick={onSetup} size="sm">
+         <Settings2 className="size-4" />
+-        Set up image generation
++        {translateNow('settings.misc.petSetupImage')}
+       </Button>
+       <p className="flex flex-wrap items-center justify-center gap-x-1.5 text-[0.6875rem] text-(--ui-text-tertiary)">
+-        <span>Grab a key from</span>
++        <span>{translateNow('settings.misc.petGrabKey')}</span>
+         <ExternalLink href="https://portal.nousresearch.com" showExternalIcon={false}>
+           Nous Portal
+         </ExternalLink>
+diff --git a/apps/desktop/src/app/pet-generate/pet-generate-content.tsx b/apps/desktop/src/app/pet-generate/pet-generate-content.tsx
+index c1452e8f18..b84a4ba02c 100644
+--- a/apps/desktop/src/app/pet-generate/pet-generate-content.tsx
++++ b/apps/desktop/src/app/pet-generate/pet-generate-content.tsx
+@@ -9,7 +9,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+ import { DialogHeader, DialogTitle } from '@/components/ui/dialog'
+ import { GenerateButton } from '@/components/ui/generate-button'
+ import { Input } from '@/components/ui/input'
+-import { useI18n } from '@/i18n'
++import { translateNow, useI18n } from '@/i18n'
+ import { triggerHaptic } from '@/lib/haptics'
+ import { Egg, ImageIcon } from '@/lib/icons'
+ import { isSubmitEnter } from '@/lib/ime'
+@@ -256,7 +256,7 @@ export function PetGenerateContent() {
+                   type="button"
+                 >
+                   <ImageIcon className="size-3" />
+-                  Add a reference
++                  {translateNow('settings.misc.petAddReference')}
+                 </button>
+               )}
+             </div>
+diff --git a/apps/desktop/src/app/pet-overlay/pet-overlay-app.tsx b/apps/desktop/src/app/pet-overlay/pet-overlay-app.tsx
+index 3733653f18..107bc4647f 100644
+--- a/apps/desktop/src/app/pet-overlay/pet-overlay-app.tsx
++++ b/apps/desktop/src/app/pet-overlay/pet-overlay-app.tsx
+@@ -11,6 +11,7 @@ import { $petActivity, $petInfo, setPetInfo } from '@/store/pet'
+ import { overlayWindowSize } from '@/store/pet-overlay'
+ import { mirrorPetPluginMessages } from '@/store/pet-plugin-messages'
+ import { setAwaitingResponse, setBusy } from '@/store/session'
++import { translateNow } from '@/i18n'
+ 
+ // Fallbacks mirror pet-sprite's defaults; the gateway normally sends real values.
+ const DEFAULT_FRAME_W = 192
+@@ -400,7 +401,7 @@ export function PetOverlayApp() {
+               setComposerOpen(false)
+             }
+           }}
+-          placeholder="Message…"
++          placeholder={translateNow('settings.misc.petMessagePh')}
+           ref={inputRef}
+           style={{
+             background: 'var(--ui-bg-elevated)',
+@@ -449,7 +450,7 @@ export function PetOverlayApp() {
+               stopPropagation keeps a click from starting a window drag. */}
+           {unread && (
+             <button
+-              aria-label="Open in Hermes"
++              aria-label={translateNow('settings.misc.petOpenInHermes')}
+               onClick={openApp}
+               onPointerDown={e => e.stopPropagation()}
+               onPointerUp={e => e.stopPropagation()}
+diff --git a/apps/desktop/src/app/quick-entry/quick-entry-app.tsx b/apps/desktop/src/app/quick-entry/quick-entry-app.tsx
+index bd1bc83d48..732004af5d 100644
+--- a/apps/desktop/src/app/quick-entry/quick-entry-app.tsx
++++ b/apps/desktop/src/app/quick-entry/quick-entry-app.tsx
+@@ -15,6 +15,7 @@ import {
+   type QuickEntrySubmitResult,
+   quickTargetAvailable
+ } from '@/store/quick-entry'
++import { translateNow } from '@/i18n'
+ 
+ import { QUICK_ENTRY_SMALL_BUTTON_STYLE, QuickEntryWindowPicker } from './quick-entry-window-picker'
+ 
+diff --git a/apps/desktop/src/app/settings/appearance-settings.tsx b/apps/desktop/src/app/settings/appearance-settings.tsx
+index 32f30f697c..c83c31bbed 100644
+--- a/apps/desktop/src/app/settings/appearance-settings.tsx
++++ b/apps/desktop/src/app/settings/appearance-settings.tsx
+@@ -11,7 +11,7 @@ import { Slider } from '@/components/ui/slider'
+ import type { DesktopMarketplaceSearchItem } from '@/global'
+ import { saveHermesConfig } from '@/hermes'
+ import { useWheelHandoff } from '@/hooks/use-wheel-handoff'
+-import { useI18n } from '@/i18n'
++import { translateNow, useI18n } from '@/i18n'
+ import { triggerHaptic } from '@/lib/haptics'
+ import { Check, Download, Loader2, Palette, Trash2 } from '@/lib/icons'
+ import { selectableCardClass } from '@/lib/selectable-card'
+@@ -268,7 +268,7 @@ function MarketplaceThemeResults({
+ 
+   const header = (
+     <p className="mb-2 mt-4 text-[length:var(--conversation-caption-font-size)] font-medium text-(--ui-text-tertiary)">
+-      From the VS Code Marketplace
++      {translateNow('settings.misc.vscMarketplace')}
+     </p>
+   )
+ 
+diff --git a/apps/desktop/src/app/settings/computer-use-panel.tsx b/apps/desktop/src/app/settings/computer-use-panel.tsx
+index da6cf1aa27..2bf1f45c5f 100644
+--- a/apps/desktop/src/app/settings/computer-use-panel.tsx
++++ b/apps/desktop/src/app/settings/computer-use-panel.tsx
+@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
+ 
+ import { Button } from '@/components/ui/button'
+ import { getActionStatus, getComputerUseStatus, grantComputerUsePermissions, type ProfileScope } from '@/hermes'
+-import { useI18n } from '@/i18n'
++import { translateNow, useI18n } from '@/i18n'
+ import { AlertTriangle, Check, ExternalLink, Loader2, RefreshCw, X } from '@/lib/icons'
+ import { upsertDesktopActionTask } from '@/store/activity'
+ import { notify, notifyError } from '@/store/notifications'
+@@ -17,13 +17,6 @@ interface ComputerUsePanelProps {
+   profile?: ProfileScope
+ }
+ 
+-// Per-OS one-liner shown when there's no TCC grant flow (Windows/Linux). macOS
+-// drives the permission rows instead, so it has no entry here.
+-const PLATFORM_NOTE: Record<string, string> = {
+-  linux: 'Drives your desktop via the X11/XWayland accessibility stack — no permission prompt.',
+-  win32: 'First run may trigger a Windows SmartScreen prompt for the cua-driver UIAccess worker — allow it.'
+-}
+-
+ function tone(granted: boolean | null) {
+   return granted === true ? 'primary' : 'muted'
+ }
+@@ -35,6 +28,8 @@ function GrantIcon({ granted }: { granted: boolean | null }) {
+ }
+ 
+ function PermissionRow({ granted, label, hint }: { granted: boolean | null; label: string; hint: string }) {
++  const { t } = useI18n()
++
+   return (
+     <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-background/55 p-2.5">
+       <div className="min-w-0">
+@@ -43,7 +38,7 @@ function PermissionRow({ granted, label, hint }: { granted: boolean | null; labe
+       </div>
+       <Pill tone={tone(granted)}>
+         <GrantIcon granted={granted} />
+-        {granted === true ? 'Granted' : granted === false ? 'Not granted' : 'Unknown'}
++        {granted === true ? t.settings.misc.cuGranted : granted === false ? t.settings.misc.cuNotGranted : t.settings.misc.cuUnknown}
+       </Pill>
+     </div>
+   )
+@@ -64,6 +59,13 @@ function PermissionRow({ granted, label, hint }: { granted: boolean | null; labe
+  */
+ export function ComputerUsePanel({ onConfiguredChange, profile }: ComputerUsePanelProps) {
+   const { t } = useI18n()
++
++  // İşletim sistemi başına tek satırlık not (TCC izin akışı olmayan Windows/Linux). macOS izin satırlarını gösterir.
++  const platformNote: Record<string, string> = {
++    linux: t.settings.misc.cuPlatformLinux,
++    win32: t.settings.misc.cuPlatformWin
++  }
++
+   const [status, setStatus] = useState<ComputerUseStatus | null>(null)
+   const [loading, setLoading] = useState(true)
+   const [granting, setGranting] = useState(false)
+@@ -73,7 +75,7 @@ export function ComputerUsePanel({ onConfiguredChange, profile }: ComputerUsePan
+     try {
+       setStatus(await getComputerUseStatus(profile))
+     } catch (err) {
+-      notifyError(err, 'Could not read Computer Use status')
++      notifyError(err, translateNow('settings.misc.cuReadFailed'))
+     } finally {
+       setLoading(false)
+     }
+@@ -94,15 +96,15 @@ export function ComputerUsePanel({ onConfiguredChange, profile }: ComputerUsePan
+       const started = await grantComputerUsePermissions(profile)
+ 
+       if (!started.ok) {
+-        notifyError(new Error('spawn failed'), 'Could not request permissions')
++        notifyError(new Error('spawn failed'), translateNow('settings.misc.cuPermFailed'))
+ 
+         return
+       }
+ 
+       notify({
+         kind: 'info',
+-        title: 'Approve in System Settings',
+-        message: 'macOS will show a permission dialog attributed to CuaDriver. Approve it, then return here.'
++        title: translateNow('settings.misc.cuApproveTitle'),
++        message: translateNow('settings.misc.cuApproveMsg')
+       })
+ 
+       // The driver waits for the user to flip the switch — poll until it exits.
+@@ -127,7 +129,7 @@ export function ComputerUsePanel({ onConfiguredChange, profile }: ComputerUsePan
+       }
+     } catch (err) {
+       if (activeRef.current) {
+-        notifyError(err, 'Could not request permissions')
++        notifyError(err, translateNow('settings.misc.cuPermFailed'))
+       }
+     } finally {
+       if (activeRef.current) {
+@@ -140,7 +142,7 @@ export function ComputerUsePanel({ onConfiguredChange, profile }: ComputerUsePan
+     return (
+       <div className="flex items-center gap-2 px-1 text-xs text-muted-foreground">
+         <Loader2 className="size-3.5 animate-spin" />
+-        Checking Computer Use status…
++        {t.settings.misc.cuChecking}
+       </div>
+     )
+   }
+@@ -152,7 +154,7 @@ export function ComputerUsePanel({ onConfiguredChange, profile }: ComputerUsePan
+   if (!status.platform_supported) {
+     return (
+       <p className="px-1 text-xs text-muted-foreground">
+-        Computer Use isn&apos;t supported on this platform ({status.platform}).
++        {t.settings.misc.cuUnsupported.replace('{platform}', status.platform)}
+       </p>
+     )
+   }
+@@ -160,8 +162,8 @@ export function ComputerUsePanel({ onConfiguredChange, profile }: ComputerUsePan
+   if (!status.installed) {
+     return (
+       <p className="px-1 text-xs text-muted-foreground">
+-        Install the cua-driver backend below to drive this machine.
+-        {status.can_grant && ' Then grant Accessibility and Screen Recording here.'}
++        {t.settings.misc.cuInstall}
++        {status.can_grant && t.settings.misc.cuThenGrant}
+       </p>
+     )
+   }
+@@ -174,17 +176,16 @@ export function ComputerUsePanel({ onConfiguredChange, profile }: ComputerUsePan
+         <div className="min-w-0">
+           {status.can_grant ? (
+             <p className="text-[0.72rem] text-muted-foreground">
+-              Grants attach to CuaDriver&apos;s own identity (com.trycua.driver), not Hermes — so the dialog is
+-              attributed to the process that drives your Mac.
++              {t.settings.misc.cuGrantsNote}
+             </p>
+           ) : (
+-            <p className="text-[0.72rem] text-muted-foreground">{PLATFORM_NOTE[status.platform] ?? ''}</p>
++            <p className="text-[0.72rem] text-muted-foreground">{platformNote[status.platform] ?? ''}</p>
+           )}
+           {status.version && <p className="text-[0.68rem] text-muted-foreground/80">{status.version}</p>}
+         </div>
+         <Button onClick={() => void refresh()} size="sm" variant="text">
+           <RefreshCw className="size-3.5" />
+-          Recheck
++          {t.settings.misc.cuRecheck}
+         </Button>
+       </div>
+ 
+@@ -192,12 +193,12 @@ export function ComputerUsePanel({ onConfiguredChange, profile }: ComputerUsePan
+         <>
+           <PermissionRow
+             granted={status.accessibility}
+-            hint="Lets cua-driver post clicks, keystrokes, and read the accessibility tree."
++            hint={t.settings.misc.cuAccHint}
+             label={t.settings.computerUse.accessibility}
+           />
+           <PermissionRow
+             granted={status.screen_recording}
+-            hint="Lets cua-driver capture screenshots of app windows."
++            hint={t.settings.misc.cuScreenHint}
+             label={t.settings.computerUse.screenRecording}
+           />
+         </>
+@@ -206,7 +207,7 @@ export function ComputerUsePanel({ onConfiguredChange, profile }: ComputerUsePan
+           <span className="text-sm font-medium">{t.settings.computerUse.driverHealth}</span>
+           <Pill tone={tone(status.ready)}>
+             <GrantIcon granted={status.ready} />
+-            {status.ready === true ? 'Ready' : status.ready === false ? 'Not ready' : 'Unknown'}
++            {status.ready === true ? t.settings.misc.cuReady : status.ready === false ? t.settings.misc.cuNotReady : t.settings.misc.cuUnknown}
+           </Pill>
+         </div>
+       )}
+@@ -228,13 +229,13 @@ export function ComputerUsePanel({ onConfiguredChange, profile }: ComputerUsePan
+       {status.ready ? (
+         <div className="flex items-center gap-1.5 px-1 text-xs text-muted-foreground">
+           <Check className="size-3.5" />
+-          Computer Use is ready. Ask the agent to capture an app and click around.
++          {t.settings.misc.cuIsReady}
+         </div>
+       ) : (
+         status.can_grant && (
+           <Button disabled={granting} onClick={() => void grant()} size="sm">
+             {granting ? <Loader2 className="size-3.5 animate-spin" /> : <ExternalLink className="size-3.5" />}
+-            {granting ? 'Waiting for approval…' : 'Grant permissions'}
++            {granting ? t.settings.misc.cuWaiting : t.settings.misc.cuGrant}
+           </Button>
+         )
+       )}
+diff --git a/apps/desktop/src/app/settings/memory/connect.tsx b/apps/desktop/src/app/settings/memory/connect.tsx
+index 40e6366bf0..949a3f2c35 100644
+--- a/apps/desktop/src/app/settings/memory/connect.tsx
++++ b/apps/desktop/src/app/settings/memory/connect.tsx
+@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
+ 
+ import { Button } from '@/components/ui/button'
+ import { getMemoryProviderOAuthStatus, startMemoryProviderOAuth } from '@/hermes'
++import { translateNow, useI18n } from '@/i18n'
+ import { Check, ExternalLink, Loader2 } from '@/lib/icons'
+ import { refreshMemoryStatus } from '@/store/memory-status'
+ import { notifyError } from '@/store/notifications'
+@@ -17,6 +18,7 @@ const POLL_TIMEOUT_MS = 120_000
+ // module, so non-OAuth providers render nothing.
+ export function MemoryConnect({ profile: requestedProfile, provider }: { profile?: string; provider: string }) {
+   const profile = useSettingsRequestScope(requestedProfile)
++  const { t } = useI18n()
+   const [capable, setCapable] = useState<'no' | 'unknown' | 'yes'>('unknown')
+   const [connected, setConnected] = useState(false)
+   const [auth, setAuth] = useState<MemoryProviderOAuthStatus['auth']>(null)
+@@ -79,8 +81,8 @@ export function MemoryConnect({ profile: requestedProfile, provider }: { profile
+       await startMemoryProviderOAuth(provider, profile)
+     } catch (err) {
+       setPhase('error')
+-      setDetail('Could not start the connection.')
+-      notifyError(err, 'Failed to start connection')
++      setDetail(translateNow('settings.misc.memConnectFailedDetail'))
++      notifyError(err, translateNow('settings.misc.memConnectFailedTitle'))
+ 
+       return
+     }
+@@ -96,7 +98,7 @@ export function MemoryConnect({ profile: requestedProfile, provider }: { profile
+             if (Date.now() > deadline.current) {
+               stop()
+               setPhase('error')
+-              setDetail('Timed out — try again.')
++              setDetail(translateNow('settings.misc.memTimedOut'))
+             }
+ 
+             return
+@@ -108,7 +110,7 @@ export function MemoryConnect({ profile: requestedProfile, provider }: { profile
+ 
+           if (next.state === 'error') {
+             setPhase('error')
+-            setDetail(next.detail || 'Connection failed.')
++            setDetail(next.detail || translateNow('settings.misc.memConnectionFailed'))
+           } else {
+             setPhase('idle')
+             refreshMemoryStatus()
+@@ -129,24 +131,28 @@ export function MemoryConnect({ profile: requestedProfile, provider }: { profile
+     return null
+   }
+ 
+-  const connectLabel = connected ? (auth === 'apikey' ? 'Connect via OAuth' : 'Reconnect') : 'Connect'
++  const connectLabel = connected
++    ? auth === 'apikey'
++      ? t.settings.misc.memConnectOauth
++      : t.settings.misc.memReconnect
++    : t.settings.misc.memConnect
+ 
+   return (
+     <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+       {phase === 'idle' && connected && (
+         <span className="inline-flex items-center gap-1 text-muted-foreground">
+           <Check className="size-3" />
+-          {auth === 'apikey' ? 'api key set' : 'oauth set'}
++          {auth === 'apikey' ? t.settings.misc.memApiKeySet : t.settings.misc.memOauthSet}
+         </span>
+       )}
+       {phase === 'pending' ? (
+         <>
+           <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+             <Loader2 className="size-3 animate-spin" />
+-            Waiting for browser consent…
++            {t.settings.misc.memWaitingConsent}
+           </span>
+           <Button className="h-auto p-0 text-xs" onClick={cancel} size="sm" type="button" variant="link">
+-            Cancel
++            {t.settings.misc.memCancel}
+           </Button>
+         </>
+       ) : (
+diff --git a/apps/desktop/src/app/settings/memory/field-control.tsx b/apps/desktop/src/app/settings/memory/field-control.tsx
+index d16a605718..c20a21a17a 100644
+--- a/apps/desktop/src/app/settings/memory/field-control.tsx
++++ b/apps/desktop/src/app/settings/memory/field-control.tsx
+@@ -3,6 +3,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
+ import { Switch } from '@/components/ui/switch'
+ import { Textarea } from '@/components/ui/textarea'
+ import { Tip } from '@/components/ui/tooltip'
++import { useI18n } from '@/i18n'
+ import { Check, Info } from '@/lib/icons'
+ import type { MemoryProviderField } from '@/types/hermes'
+ 
+@@ -41,6 +42,8 @@ export function FieldControl({
+   // controls commit on blur. Absent (the modal), edits stay drafts until Save.
+   onCommit?: (value: string) => void
+ }) {
++  const { t } = useI18n()
++
+   const set = (next: string) => {
+     onChange(next)
+     onCommit?.(next)
+@@ -103,7 +106,7 @@ export function FieldControl({
+           className={`w-full ${FIELD_INPUT}`}
+           onBlur={commitDraft}
+           onChange={event => onChange(event.target.value)}
+-          placeholder={field.is_set ? 'Leave blank to keep current value' : field.placeholder}
++          placeholder={field.is_set ? t.settings.misc.memLeaveBlank : field.placeholder}
+           type="password"
+           value={value}
+         />
+diff --git a/apps/desktop/src/app/settings/memory/provider-config-modal.tsx b/apps/desktop/src/app/settings/memory/provider-config-modal.tsx
+index a656743ab2..e12560ba8e 100644
+--- a/apps/desktop/src/app/settings/memory/provider-config-modal.tsx
++++ b/apps/desktop/src/app/settings/memory/provider-config-modal.tsx
+@@ -13,6 +13,7 @@ import {
+ } from '@/components/ui/dialog'
+ import type { ProfileScope } from '@/hermes'
+ import { saveMemoryProviderConfig } from '@/hermes'
++import { translateNow, useI18n } from '@/i18n'
+ import { ExternalLink, Loader2, Save, SlidersHorizontal } from '@/lib/icons'
+ import { shellCopy } from '@/lib/shell-copy'
+ import { notify, notifyError } from '@/store/notifications'
+@@ -33,7 +34,7 @@ function groupFields(fields: MemoryProviderField[]): [string, MemoryProviderFiel
+   const groups: [string, MemoryProviderField[]][] = []
+ 
+   for (const field of fields) {
+-    const name = field.group || 'Other'
++    const name = field.group || translateNow('settings.misc.memOther')
+     const bucket = groups.find(([key]) => key === name)
+ 
+     if (bucket) {
+@@ -61,6 +62,7 @@ export function ProviderConfigModal({
+   onOpenChange: (open: boolean) => void
+   onSaved: () => Promise<void> | void
+ }) {
++  const { t } = useI18n()
+   const activeProfile = useStore($activeGatewayProfile)
+   const [values, setValues] = useState<Record<string, string>>({})
+   const [seeded, setSeeded] = useState<Record<string, string>>({})
+@@ -83,11 +85,15 @@ export function ProviderConfigModal({
+ 
+     try {
+       await saveMemoryProviderConfig(provider, edited, profile)
+-      notify({ kind: 'success', title: `${config.label} saved`, message: 'Memory provider configuration updated.' })
++      notify({
++        kind: 'success',
++        title: t.settings.misc.memSaved.replace('{label}', config.label),
++        message: t.settings.misc.memConfigUpdated
++      })
+       await onSaved()
+       onOpenChange(false)
+     } catch (err) {
+-      notifyError(err, `Failed to save ${config.label} settings`)
++      notifyError(err, t.settings.misc.memSaveFailed.replace('{label}', config.label))
+     } finally {
+       setSaving(false)
+     }
+@@ -97,14 +103,13 @@ export function ProviderConfigModal({
+     <Dialog onOpenChange={onOpenChange} open={open}>
+       <DialogContent bodyClassName="dt-portal-scrollbar" className="max-w-2xl">
+         <DialogHeader>
+-          <DialogTitle icon={SlidersHorizontal}>{config.label} — full configuration</DialogTitle>
++          <DialogTitle icon={SlidersHorizontal}>{t.settings.misc.memFullConfigTitle.replace('{label}', config.label)}</DialogTitle>
+           <DialogDescription>
+-            Every {config.label} option for the{' '}
++            {t.settings.misc.memEveryOption.replace('{label}', config.label)}
+             <span className="font-medium">
+               {(typeof profile === 'string' ? profile : profile?.profile) ?? activeProfile}
+-            </span>{' '}
+-            {shellCopy({ classic: 'profile', redesign: 'agent' })}. Blank fields fall back to the resolved host or
+-            built-in default.
++            </span>
++            {t.settings.misc.memBlankFallback}
+           </DialogDescription>
+           {config.docs_url && (
+             <a
+@@ -117,7 +122,7 @@ export function ProviderConfigModal({
+               rel="noreferrer"
+               target="_blank"
+             >
+-              {config.label} configuration reference
++              {t.settings.misc.memConfigReference.replace('{label}', config.label)}
+               <ExternalLink className="size-3" />
+             </a>
+           )}
+@@ -153,12 +158,12 @@ export function ProviderConfigModal({
+         <DialogFooter>
+           <DialogClose asChild>
+             <Button size="sm" type="button" variant="ghost">
+-              Cancel
++              {t.settings.misc.memCancel}
+             </Button>
+           </DialogClose>
+           <Button disabled={saving} onClick={() => void save()} size="sm">
+             {saving ? <Loader2 className="size-3.5 animate-spin" /> : <Save />}
+-            Save changes
++            {t.settings.misc.memSaveChanges}
+           </Button>
+         </DialogFooter>
+       </DialogContent>
+diff --git a/apps/desktop/src/app/settings/memory/provider-config-panel.tsx b/apps/desktop/src/app/settings/memory/provider-config-panel.tsx
+index caa0c36d08..9bd3afc1aa 100644
+--- a/apps/desktop/src/app/settings/memory/provider-config-panel.tsx
++++ b/apps/desktop/src/app/settings/memory/provider-config-panel.tsx
+@@ -4,6 +4,7 @@ import { PageLoader } from '@/components/page-loader'
+ import { Button } from '@/components/ui/button'
+ import { DisclosureCaret } from '@/components/ui/disclosure-caret'
+ import { getMemoryProviderConfig, saveMemoryProviderConfig } from '@/hermes'
++import { translateNow, useI18n } from '@/i18n'
+ import { SlidersHorizontal } from '@/lib/icons'
+ import { refreshMemoryStatus } from '@/store/memory-status'
+ import { notifyError } from '@/store/notifications'
+@@ -24,6 +25,7 @@ function seedValues(config: MemoryProviderConfig): Record<string, string> {
+ 
+ export function ProviderConfigPanel({ profile: requestedProfile, provider }: { profile?: string; provider: string }) {
+   const profile = useSettingsRequestScope(requestedProfile)
++  const { t } = useI18n()
+   const [config, setConfig] = useState<MemoryProviderConfig | null>(null)
+   const [loadError, setLoadError] = useState<null | string>(null)
+   const [values, setValues] = useState<Record<string, string>>({})
+@@ -41,7 +43,7 @@ export function ProviderConfigPanel({ profile: requestedProfile, provider }: { p
+       setLoadError(null)
+     } catch (err) {
+       setConfig(null)
+-      setLoadError(err instanceof Error ? err.message : 'Memory provider settings failed to load')
++      setLoadError(err instanceof Error ? err.message : translateNow('settings.misc.memFailedLoad'))
+     }
+   }, [profile, provider])
+ 
+@@ -80,7 +82,7 @@ export function ProviderConfigPanel({ profile: requestedProfile, provider }: { p
+           setSaved(current => ({ ...current, [field.key]: value }))
+         }
+       } catch (err) {
+-        notifyError(err, `Failed to save ${field.label}`)
++        notifyError(err, translateNow('settings.misc.memFieldSaveFailed').replace('{label}', field.label))
+       }
+     },
+     [profile, provider, saved]
+@@ -96,16 +98,16 @@ export function ProviderConfigPanel({ profile: requestedProfile, provider }: { p
+       return (
+         <div className="flex items-center justify-between gap-3 py-2">
+           <span className="text-[length:var(--conversation-caption-font-size)] text-muted-foreground">
+-            Memory provider settings failed to load: {loadError}
++            {t.settings.misc.memFailedLoadWith.replace('{error}', loadError)}
+           </span>
+           <Button onClick={() => void refresh()} size="sm" type="button" variant="secondary">
+-            Retry
++            {t.settings.misc.memRetry}
+           </Button>
+         </div>
+       )
+     }
+ 
+-    return <PageLoader className="min-h-24" label="Loading memory provider settings..." />
++    return <PageLoader className="min-h-24" label={t.settings.misc.memLoading} />
+   }
+ 
+   const inlineFields = config.fields.filter(field => field.inline)
+@@ -123,16 +125,16 @@ export function ProviderConfigPanel({ profile: requestedProfile, provider }: { p
+         >
+           <DisclosureCaret open={expanded} />
+           <span className="text-[length:var(--conversation-text-font-size)] font-medium text-foreground">
+-            {config.label} settings
++            {t.settings.misc.memSettingsTitle.replace('{label}', config.label)}
+           </span>
+           {secretFields.map(field => (
+-            <Pill key={field.key}>{field.is_set ? `${field.label} set` : `${field.label} not set`}</Pill>
++            <Pill key={field.key}>{(field.is_set ? t.settings.misc.memFieldSet : t.settings.misc.memFieldNotSet).replace('{label}', field.label)}</Pill>
+           ))}
+         </button>
+         {hasFullConfig && (
+           <Button onClick={() => setShowModal(true)} size="sm" type="button" variant="secondary">
+             <SlidersHorizontal className="size-3.5" />
+-            Full config…
++            {t.settings.misc.memFullConfigBtn}
+           </Button>
+         )}
+       </div>
+diff --git a/apps/desktop/src/app/settings/providers-settings.tsx b/apps/desktop/src/app/settings/providers-settings.tsx
+index a22bf33e3d..ca6a41fe42 100644
+--- a/apps/desktop/src/app/settings/providers-settings.tsx
++++ b/apps/desktop/src/app/settings/providers-settings.tsx
+@@ -750,7 +750,7 @@ function LocalEndpointRow({ onOpen }: { onOpen: (reason: null | string) => void
+       <div className="flex min-w-0 flex-col gap-0.5">
+         <span className="truncate text-[length:var(--conversation-text-font-size)] font-semibold">{copy.title}</span>
+         <span className="truncate text-[length:var(--conversation-caption-font-size)] leading-5 text-muted-foreground">
+-          {copy.description}
++          {t.settings.providerTaglines[copy.description ?? ''] ?? copy.description}
+         </span>
+       </div>
+       <ChevronRight className="size-4 text-muted-foreground transition group-hover:text-foreground" />
+diff --git a/apps/desktop/src/app/shell/model-catalog-menu.tsx b/apps/desktop/src/app/shell/model-catalog-menu.tsx
+index 9952d31feb..03f3591f4e 100644
+--- a/apps/desktop/src/app/shell/model-catalog-menu.tsx
++++ b/apps/desktop/src/app/shell/model-catalog-menu.tsx
+@@ -44,7 +44,7 @@ import { Skeleton } from '@/components/ui/skeleton'
+ import { Tip, TipHintLabel } from '@/components/ui/tooltip'
+ import { hasPersistentUsage, usePickerUsage } from '@/components/use-picker-usage'
+ import type { HermesGateway } from '@/hermes'
+-import { useI18n } from '@/i18n'
++import { translateNow, useI18n } from '@/i18n'
+ import { contextBudgetLabel } from '@/lib/context-variant'
+ import { triggerHaptic } from '@/lib/haptics'
+ import { isSubmitEnter } from '@/lib/ime'
+diff --git a/apps/desktop/src/components/assistant-ui/markdown-text.tsx b/apps/desktop/src/components/assistant-ui/markdown-text.tsx
+index 86fa421dff..586ce2af05 100644
+--- a/apps/desktop/src/components/assistant-ui/markdown-text.tsx
++++ b/apps/desktop/src/components/assistant-ui/markdown-text.tsx
+@@ -69,6 +69,7 @@ import { LinearIssueLink } from './linear-issue-link'
+ import { ResizableMarkdownTable, ResizableMarkdownTh } from './markdown-table'
+ import { ToolMediaSlot } from './tool-media-slot'
+ import { paragraphPlainText, TranscriptDirectiveLeaf, useResolvedParagraph } from './transcript-directive'
++import { translateNow } from '@/i18n'
+ 
+ // Math rendering plugin (KaTeX). Configured once at module scope — the
+ // plugin is stateless beyond its internal cache so re-creating per-render
+@@ -438,9 +439,9 @@ function MarkdownImageContent({
+   if (image.failed) {
+     return (
+       <span className="my-2 block text-sm text-muted-foreground" data-slot="aui_markdown-image">
+-        Couldn&apos;t load {name}.{' '}
++        {translateNow('settings.misc.couldntLoad').replace('{name}', name)}{' '}
+         <button className="ref font-medium text-foreground" onClick={open} type="button">
+-          Open image
++          {translateNow('settings.misc.openImage')}
+         </button>
+         {openFailed && <OpenMediaFailedNote name={name} />}
+       </span>
+diff --git a/apps/desktop/src/components/assistant-ui/thread/message-reactions.tsx b/apps/desktop/src/components/assistant-ui/thread/message-reactions.tsx
+index 06b8c35203..1203654d44 100644
+--- a/apps/desktop/src/components/assistant-ui/thread/message-reactions.tsx
++++ b/apps/desktop/src/components/assistant-ui/thread/message-reactions.tsx
+@@ -8,6 +8,7 @@ import { Plus } from '@/lib/icons'
+ import { cn } from '@/lib/utils'
+ import { QUICK_REACTIONS } from '@/store/reactions'
+ import type { MessageReaction } from '@/types/hermes'
++import { translateNow } from '@/i18n'
+ 
+ // Served from the app's own origin (vite.config.ts `hermes:emojibase-assets`
+ // plugin bundles emojibase-data): Electron must work offline, and the app
+@@ -43,14 +44,14 @@ const FullEmojiPicker: FC<{ onSelect: (emoji: string) => void }> = ({ onSelect }
+     <EmojiPicker.Search
+       autoFocus
+       className="mx-1 border-b border-(--ui-stroke-tertiary) bg-transparent px-1 pb-1 text-sm focus:outline-hidden focus:border-(--ui-stroke-secondary)"
+-      placeholder="Search…"
++      placeholder={translateNow('settings.misc.emojiSearch')}
+     />
+     <EmojiPicker.Viewport className="relative flex-1">
+       <EmojiPicker.Loading className="absolute inset-0 grid place-items-center text-xs text-(--ui-text-tertiary)">
+-        Loading emoji…
++        {translateNow('settings.misc.emojiLoading')}
+       </EmojiPicker.Loading>
+       <EmojiPicker.Empty className="absolute inset-0 grid place-items-center text-xs text-(--ui-text-tertiary)">
+-        No emoji found.
++        {translateNow('settings.misc.emojiNone')}
+       </EmojiPicker.Empty>
+       <EmojiPicker.List
+         className="select-none pb-1"
+@@ -141,7 +142,7 @@ export const ReactionPicker: FC<{
+                 {emoji}
+               </Button>
+             ))}
+-            <Button aria-label="More emoji" onClick={() => setExpanded(true)} size="icon-sm" variant="ghost">
++            <Button aria-label={translateNow('settings.misc.emojiMore')} onClick={() => setExpanded(true)} size="icon-sm" variant="ghost">
+               <Plus />
+             </Button>
+           </>
+@@ -197,7 +198,7 @@ export const ReactionBadge: FC<{
+           <span
+             className="reaction-pop leading-none"
+             key={`${reaction.author}-${reaction.emoji}`}
+-            title="Reacted by Hermes"
++            title={translateNow('settings.misc.reactedByHermes')}
+           >
+             {reaction.emoji}
+           </span>
+diff --git a/apps/desktop/src/components/assistant-ui/thread/timeline.tsx b/apps/desktop/src/components/assistant-ui/thread/timeline.tsx
+index ca79c0db46..ff83022783 100644
+--- a/apps/desktop/src/components/assistant-ui/thread/timeline.tsx
++++ b/apps/desktop/src/components/assistant-ui/thread/timeline.tsx
+@@ -4,7 +4,7 @@ import { type FC, useCallback, useEffect, useMemo, useRef, useState } from 'reac
+ 
+ import { useSessionView } from '@/app/chat/session-view'
+ import { usePaneVisible } from '@/components/pane-shell/pane-visibility'
+-import { useI18n } from '@/i18n'
++import { translateNow, useI18n } from '@/i18n'
+ import { triggerHaptic } from '@/lib/haptics'
+ import { useStoreSelector } from '@/lib/use-session-slice'
+ import { $hideThreadTimeline } from '@/store/thread-timeline'
+@@ -368,7 +368,7 @@ const ActiveThreadTimeline: FC = () => {
+ 
+   return (
+     <div
+-      aria-label="Conversation timeline"
++      aria-label={translateNow('settings.misc.convTimeline')}
+       data-slot="thread-timeline"
+       data-suppress-pane-reveal=""
+       ref={root}
+diff --git a/apps/desktop/src/components/assistant-ui/tool/fallback.tsx b/apps/desktop/src/components/assistant-ui/tool/fallback.tsx
+index 7e7be24f9d..05e6e2e137 100644
+--- a/apps/desktop/src/components/assistant-ui/tool/fallback.tsx
++++ b/apps/desktop/src/components/assistant-ui/tool/fallback.tsx
+@@ -43,7 +43,7 @@ import { FadeText } from '@/components/ui/fade-text'
+ import { FileTypeIcon } from '@/components/ui/file-type-icon'
+ import { GlyphSpinner } from '@/components/ui/glyph-spinner'
+ import { ToolIcon } from '@/components/ui/tool-icon'
+-import { useI18n } from '@/i18n'
++import { translateNow, useI18n } from '@/i18n'
+ import { connectorCalls, mcpTargets } from '@/lib/connector-tools'
+ import { PrettyLink, LinkifiedText as SharedLinkifiedText, urlSlugTitleLabel } from '@/lib/external-link'
+ import { AlertCircle, CheckCircle2 } from '@/lib/icons'
+@@ -170,7 +170,7 @@ function ToolPayloadDisclosure({
+         type="button"
+       >
+         <DisclosureCaret className="text-(--ui-text-tertiary)" open={open} size="0.625rem" />
+-        Tool payload
++        {translateNow('settings.misc.toolPayload')}
+       </button>
+       {open && (
+         <pre className={cn(TOOL_PAYLOAD_PRE_CLASS, 'mt-1 whitespace-pre-wrap wrap-anywhere')}>
+@@ -993,7 +993,7 @@ function ToolEntryBody({
+         <div className="max-w-full text-[length:calc(0.75rem*var(--conversation-meta-scale,1))] leading-relaxed text-(--ui-text-secondary)">
+           {view.searchQuery && (
+             <p className="mb-1 flex min-w-0 gap-1.5 wrap-anywhere">
+-              <span className="shrink-0 font-medium text-(--ui-text-tertiary)">Search</span>
++              <span className="shrink-0 font-medium text-(--ui-text-tertiary)">{translateNow('settings.misc.toolSearch')}</span>
+               <span>{view.searchQuery}</span>
+             </p>
+           )}
+diff --git a/apps/desktop/src/components/ui/zoomable.tsx b/apps/desktop/src/components/ui/zoomable.tsx
+index ebaccc228f..f02ef88a0e 100644
+--- a/apps/desktop/src/components/ui/zoomable.tsx
++++ b/apps/desktop/src/components/ui/zoomable.tsx
+@@ -8,6 +8,7 @@ import { Check, Copy, Maximize, RefreshCw, X, ZoomIn, ZoomOut } from '@/lib/icon
+ import { cn } from '@/lib/utils'
+ 
+ import { FIT_MIN_SCALE, useZoomPan } from './use-zoom-pan'
++import { translateNow } from '@/i18n'
+ 
+ interface ZoomableProps {
+   /** Inline content; also the default full-view content. */
+@@ -160,25 +161,25 @@ function Toolbar({
+ 
+   return (
+     <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border border-border/70 bg-background/85 p-1 shadow-sm backdrop-blur">
+-      <ToolbarButton label="Zoom out" onClick={zoomOut}>
++      <ToolbarButton label={translateNow('settings.misc.zoomOut')} onClick={zoomOut}>
+         <ZoomOut className="size-4" />
+       </ToolbarButton>
+-      <ToolbarButton label="Reset" onClick={reset}>
++      <ToolbarButton label={translateNow('settings.misc.zoomReset')} onClick={reset}>
+         <RefreshCw className="size-4" />
+       </ToolbarButton>
+-      <ToolbarButton label="Zoom in" onClick={zoomIn}>
++      <ToolbarButton label={translateNow('settings.misc.zoomIn')} onClick={zoomIn}>
+         <ZoomIn className="size-4" />
+       </ToolbarButton>
+       {onCopy && (
+         <>
+           <Divider />
+-          <ToolbarButton label={copied ? 'Copied' : 'Copy'} onClick={() => void copy()}>
++          <ToolbarButton label={copied ? translateNow('settings.misc.copiedLabel') : translateNow('settings.misc.copyLabel')} onClick={() => void copy()}>
+             {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+           </ToolbarButton>
+         </>
+       )}
+       <Divider />
+-      <ToolbarButton label="Close" onClick={onClose}>
++      <ToolbarButton label={translateNow('settings.misc.closeLabel')} onClick={onClose}>
+         <X className="size-4" />
+       </ToolbarButton>
+     </div>
+diff --git a/apps/desktop/src/i18n/en.ts b/apps/desktop/src/i18n/en.ts
+index 1f7fa86426..6102e380c3 100644
+--- a/apps/desktop/src/i18n/en.ts
++++ b/apps/desktop/src/i18n/en.ts
+@@ -1021,6 +1021,97 @@ export const en: Translations = {
+       voice: 'Voice',
+       advanced: 'Advanced'
+     },
++    misc: {
++      cuGranted: "Granted",
++      cuNotGranted: "Not granted",
++      cuUnknown: "Unknown",
++      cuReady: "Ready",
++      cuNotReady: "Not ready",
++      cuReadFailed: "Could not read Computer Use status",
++      cuPermFailed: "Could not request permissions",
++      cuApproveTitle: "Approve in System Settings",
++      cuApproveMsg: "macOS will show a permission dialog attributed to CuaDriver. Approve it, then return here.",
++      cuChecking: "Checking Computer Use status…",
++      cuUnsupported: "Computer Use isn't supported on this platform ({platform}).",
++      cuInstall: "Install the cua-driver backend below to drive this computer.",
++      cuThenGrant: " Then grant Accessibility and Screen Recording here.",
++      cuGrantsNote: "Grants attach to CuaDriver's own identity (com.trycua.driver), not Hermes — so the dialog is attributed to the process that drives your Mac.",
++      cuRecheck: "Recheck",
++      cuAccHint: "Lets cua-driver post clicks, keystrokes, and read the accessibility tree.",
++      cuScreenHint: "Lets cua-driver capture screenshots of app windows.",
++      cuIsReady: "Computer Use is ready. Ask the agent to capture an app and click around.",
++      cuWaiting: "Waiting for approval…",
++      cuGrant: "Grant permissions",
++      cuPlatformLinux: "Drives your desktop via the X11/XWayland accessibility stack — no permission prompt.",
++      cuPlatformWin: "First run may trigger a Windows SmartScreen prompt for the cua-driver UIAccess worker — allow it.",
++      memConnectFailedDetail: "Could not start the connection.",
++      memConnectFailedTitle: "Failed to start connection",
++      memTimedOut: "Timed out — try again.",
++      memConnectionFailed: "Connection failed.",
++      memConnectOauth: "Connect via OAuth",
++      memReconnect: "Reconnect",
++      memConnect: "Connect",
++      memApiKeySet: "api key set",
++      memOauthSet: "oauth set",
++      memWaitingConsent: "Waiting for browser consent…",
++      memCancel: "Cancel",
++      memLeaveBlank: "Leave blank to keep current value",
++      memSaved: "{label} saved",
++      memConfigUpdated: "Memory provider configuration updated.",
++      memSaveFailed: "Failed to save {label} settings",
++      memFullConfigTitle: "{label} — full configuration",
++      memEveryOption: "Every {label} option for the ",
++      memBlankFallback: " agent. Blank fields fall back to the resolved host or built-in default.",
++      memConfigReference: "{label} configuration reference",
++      memSaveChanges: "Save changes",
++      memOther: "Other",
++      memFailedLoad: "Memory provider settings failed to load",
++      memFailedLoadWith: "Memory provider settings failed to load: {error}",
++      memRetry: "Retry",
++      memLoading: "Loading memory provider settings...",
++      memFieldSaveFailed: "Failed to save {label}",
++      memSettingsTitle: "{label} settings",
++      memFieldSet: "{label} set",
++      memFieldNotSet: "{label} not set",
++      memFullConfigBtn: "Full config…",
++      poolIdleDesc: "How long an unused remote bot connection stays cached before it is dropped. Local backends keep running while idle, since they run scheduled tasks and bot chats.",
++      selectNoResults: "No results found.",
++      tileOpenFailed: "Couldn't open this chat",
++      petUnavailTitle: "Add an image backend to generate",
++      petUnavailDesc: "Hatching a custom pet needs a provider that can ground on a reference image.",
++      petSetupImage: "Set up image generation",
++      petGrabKey: "Grab a key from",
++      petAddReference: "Add a reference",
++      vscMarketplace: "From the VS Code Marketplace",
++      moaPresets: "MoA presets",
++      openImage: "Open image",
++      couldntLoad: "Couldn't load {name}.",
++      toolPayload: "Tool payload",
++      toolSearch: "Search",
++      skipSetup: "Skip setup",
++      skipTip: "Switching you over to your default agent",
++      qeSendTo: "Send to",
++      qeCurrentChat: "Current chat",
++      qeNewSession: "New chat",
++      qeAria: "Quick Entry",
++      qeTargetAria: "Target chat",
++      emojiSearch: "Search…",
++      emojiLoading: "Loading emoji…",
++      emojiNone: "No emoji found.",
++      emojiMore: "More emoji",
++      reactedByHermes: "Reacted by Hermes",
++      zoomOut: "Zoom out",
++      zoomReset: "Reset",
++      zoomIn: "Zoom in",
++      copiedLabel: "Copied",
++      copyLabel: "Copy",
++      closeLabel: "Close",
++      genImageAlt: "Generated image",
++      convTimeline: "Conversation timeline",
++      petMessagePh: "Message…",
++      petOpenInHermes: "Open in Hermes"
++    },
++    providerTaglines: {},
+     searchPlaceholder: {
+       about: 'About Hermes Desktop',
+       config: 'Search settings...',
+diff --git a/apps/desktop/src/i18n/overlay-gaps.json b/apps/desktop/src/i18n/overlay-gaps.json
+index 78856bdcfa..3b19b6ae6e 100644
+--- a/apps/desktop/src/i18n/overlay-gaps.json
++++ b/apps/desktop/src/i18n/overlay-gaps.json
+@@ -1662,6 +1662,94 @@
+   "settings.mcp.statusOff": ["ar"],
+   "settings.mcp.test": ["ar","ja","zh-hant"],
+   "settings.mcp.usage30d": ["ar"],
++  "settings.misc.closeLabel": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.convTimeline": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.copiedLabel": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.copyLabel": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.couldntLoad": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.cuAccHint": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.cuApproveMsg": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.cuApproveTitle": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.cuChecking": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.cuGrant": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.cuGranted": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.cuGrantsNote": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.cuInstall": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.cuIsReady": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.cuNotGranted": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.cuNotReady": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.cuPermFailed": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.cuPlatformLinux": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.cuPlatformWin": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.cuReadFailed": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.cuReady": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.cuRecheck": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.cuScreenHint": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.cuThenGrant": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.cuUnknown": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.cuUnsupported": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.cuWaiting": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.emojiLoading": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.emojiMore": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.emojiNone": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.emojiSearch": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.genImageAlt": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memApiKeySet": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memBlankFallback": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memCancel": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memConfigReference": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memConfigUpdated": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memConnect": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memConnectFailedDetail": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memConnectFailedTitle": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memConnectOauth": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memConnectionFailed": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memEveryOption": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memFailedLoad": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memFailedLoadWith": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memFieldNotSet": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memFieldSaveFailed": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memFieldSet": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memFullConfigBtn": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memFullConfigTitle": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memLeaveBlank": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memLoading": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memOauthSet": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memOther": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memReconnect": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memRetry": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memSaveChanges": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memSaveFailed": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memSaved": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memSettingsTitle": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memTimedOut": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.memWaitingConsent": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.moaPresets": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.openImage": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.petAddReference": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.petGrabKey": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.petMessagePh": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.petOpenInHermes": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.petSetupImage": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.petUnavailDesc": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.petUnavailTitle": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.poolIdleDesc": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.qeAria": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.qeCurrentChat": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.qeNewSession": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.qeSendTo": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.qeTargetAria": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.reactedByHermes": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.selectNoResults": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.skipSetup": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.skipTip": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.tileOpenFailed": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.toolPayload": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.toolSearch": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.vscMarketplace": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.zoomIn": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.zoomOut": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
++  "settings.misc.zoomReset": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
+   "settings.model.defaultsFailed": ["ja","zh-hant"],
+   "settings.model.defaultsLabel": ["ja","zh-hant"],
+   "settings.model.fallbackAdd": ["ar","ja","zh-hant"],
+diff --git a/apps/desktop/src/i18n/types.ts b/apps/desktop/src/i18n/types.ts
+index 29a1f79f57..403a21bf1c 100644
+--- a/apps/desktop/src/i18n/types.ts
++++ b/apps/desktop/src/i18n/types.ts
+@@ -859,6 +859,10 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
+     }
+     notifications: NotificationSettingsTranslations
+     sections: Record<string, string>
++    /** Settings'te i18n dışında kalmış sabit metinler (Bilgisayar Kullanımı, bellek sağlayıcı yapılandırması vb.). */
++    misc: Record<string, string>
++    /** Sağlayıcı kartı sloganı: İngilizce slogan → yerelleştirilmiş metin (yoksa İngilizce gösterilir). */
++    providerTaglines: Record<string, string>
+     searchPlaceholder: Record<'about' | 'config' | 'gateway' | 'keys' | 'mcp' | 'sessions', string>
+     modeOptions: Record<'light' | 'dark' | 'system', ModeOptionCopy>
+     appearance: {
+diff --git a/locales/_keys.desktop.json b/locales/_keys.desktop.json
+index 3d94fdfe14..414f12df8e 100644
+--- a/locales/_keys.desktop.json
++++ b/locales/_keys.desktop.json
+@@ -5624,6 +5624,94 @@
+     "settings.memoryLayers.status.unavailable",
+     "settings.memoryLayers.statusUnavailable",
+     "settings.memoryLayers.statusUnavailableDesc",
++    "settings.misc.closeLabel",
++    "settings.misc.convTimeline",
++    "settings.misc.copiedLabel",
++    "settings.misc.copyLabel",
++    "settings.misc.couldntLoad",
++    "settings.misc.cuAccHint",
++    "settings.misc.cuApproveMsg",
++    "settings.misc.cuApproveTitle",
++    "settings.misc.cuChecking",
++    "settings.misc.cuGrant",
++    "settings.misc.cuGranted",
++    "settings.misc.cuGrantsNote",
++    "settings.misc.cuInstall",
++    "settings.misc.cuIsReady",
++    "settings.misc.cuNotGranted",
++    "settings.misc.cuNotReady",
++    "settings.misc.cuPermFailed",
++    "settings.misc.cuPlatformLinux",
++    "settings.misc.cuPlatformWin",
++    "settings.misc.cuReadFailed",
++    "settings.misc.cuReady",
++    "settings.misc.cuRecheck",
++    "settings.misc.cuScreenHint",
++    "settings.misc.cuThenGrant",
++    "settings.misc.cuUnknown",
++    "settings.misc.cuUnsupported",
++    "settings.misc.cuWaiting",
++    "settings.misc.emojiLoading",
++    "settings.misc.emojiMore",
++    "settings.misc.emojiNone",
++    "settings.misc.emojiSearch",
++    "settings.misc.genImageAlt",
++    "settings.misc.memApiKeySet",
++    "settings.misc.memBlankFallback",
++    "settings.misc.memCancel",
++    "settings.misc.memConfigReference",
++    "settings.misc.memConfigUpdated",
++    "settings.misc.memConnect",
++    "settings.misc.memConnectFailedDetail",
++    "settings.misc.memConnectFailedTitle",
++    "settings.misc.memConnectOauth",
++    "settings.misc.memConnectionFailed",
++    "settings.misc.memEveryOption",
++    "settings.misc.memFailedLoad",
++    "settings.misc.memFailedLoadWith",
++    "settings.misc.memFieldNotSet",
++    "settings.misc.memFieldSaveFailed",
++    "settings.misc.memFieldSet",
++    "settings.misc.memFullConfigBtn",
++    "settings.misc.memFullConfigTitle",
++    "settings.misc.memLeaveBlank",
++    "settings.misc.memLoading",
++    "settings.misc.memOauthSet",
++    "settings.misc.memOther",
++    "settings.misc.memReconnect",
++    "settings.misc.memRetry",
++    "settings.misc.memSaveChanges",
++    "settings.misc.memSaveFailed",
++    "settings.misc.memSaved",
++    "settings.misc.memSettingsTitle",
++    "settings.misc.memTimedOut",
++    "settings.misc.memWaitingConsent",
++    "settings.misc.moaPresets",
++    "settings.misc.openImage",
++    "settings.misc.petAddReference",
++    "settings.misc.petGrabKey",
++    "settings.misc.petMessagePh",
++    "settings.misc.petOpenInHermes",
++    "settings.misc.petSetupImage",
++    "settings.misc.petUnavailDesc",
++    "settings.misc.petUnavailTitle",
++    "settings.misc.poolIdleDesc",
++    "settings.misc.qeAria",
++    "settings.misc.qeCurrentChat",
++    "settings.misc.qeNewSession",
++    "settings.misc.qeSendTo",
++    "settings.misc.qeTargetAria",
++    "settings.misc.reactedByHermes",
++    "settings.misc.selectNoResults",
++    "settings.misc.skipSetup",
++    "settings.misc.skipTip",
++    "settings.misc.tileOpenFailed",
++    "settings.misc.toolPayload",
++    "settings.misc.toolSearch",
++    "settings.misc.vscMarketplace",
++    "settings.misc.zoomIn",
++    "settings.misc.zoomOut",
++    "settings.misc.zoomReset",
+     "settings.modeOptions.dark.description",
+     "settings.modeOptions.dark.label",
+     "settings.modeOptions.light.description",

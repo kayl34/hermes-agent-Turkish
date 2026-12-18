@@ -1,0 +1,20 @@
+{
+"composer.portalPlaceholders.0": "{agent}'e bir şey sor…",
+"composer.portalPlaceholders.1": "{agent}'e bir görev ver…",
+"composer.portalPlaceholders.2": "{agent} ile bir rutin oluştur…",
+"composer.newSessionPlaceholders.0": "Ne inşa ediyoruz?",
+"composer.newSessionPlaceholders.1": "Ajana bir görev ver",
+"composer.newSessionPlaceholders.2": "Aklında ne var?",
+"composer.newSessionPlaceholders.3": "İhtiyacını anlat",
+"composer.newSessionPlaceholders.4": "Neyi ele alalım?",
+"composer.newSessionPlaceholders.5": "Bir şey sor",
+"composer.newSessionPlaceholders.6": "Bir hedefle başla",
+"composer.followUpPlaceholders.0": "Devam mesajı gönder",
+"composer.followUpPlaceholders.1": "Biraz daha bağlam ekle",
+"composer.followUpPlaceholders.2": "İsteği netleştir",
+"composer.followUpPlaceholders.3": "Sırada ne var?",
+"composer.followUpPlaceholders.4": "Böyle sürdür",
+"composer.followUpPlaceholders.5": "Daha ileri götür",
+"composer.followUpPlaceholders.6": "Düzelt ya da devam et",
+"redesign.settingsPages.intro.about": "Bu uygulamanın ve makinelerinizin sürüm ayrıntıları. Türkçe çeviri: İlkay Engin — Kayl Turkish (topluluk çalışması, Hermes Agent Turkish Language Pack 1.0.6)."
+}

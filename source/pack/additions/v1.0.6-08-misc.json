@@ -1,0 +1,9 @@
+{
+"settings.misc.cuInstall": "Bu bilgisayarı yönetmek için aşağıdaki cua-driver arka ucunu yükleyin.",
+"settings.misc.memBlankFallback": " ajanı. Boş alanlar çözümlenen ana bilgisayara veya yerleşik varsayılana döner.",
+"settings.misc.poolIdleDesc": "Kullanılmayan bir uzak bot bağlantısının bırakılmadan önce ne kadar süre önbellekte kaldığı. Yerel arka uçlar, zamanlanmış görevleri ve bot sohbetlerini yürüttükleri için boştayken çalışmaya devam eder.",
+"settings.misc.qeNewSession": "Yeni sohbet",
+"settings.misc.qeTargetAria": "Hedef sohbet",
+"settings.misc.skipTip": "Varsayılan ajanınıza geçiriliyorsunuz",
+"settings.misc.tileOpenFailed": "Bu sohbet açılamadı"
+}

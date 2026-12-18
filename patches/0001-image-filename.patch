@@ -1,0 +1,365 @@
+diff --git a/apps/desktop/electron/main.ts b/apps/desktop/electron/main.ts
+index b282185513..ee14936e09 100644
+--- a/apps/desktop/electron/main.ts
++++ b/apps/desktop/electron/main.ts
+@@ -5336,13 +5336,16 @@ async function resourceBufferFromUrl(rawUrl) {
+   })
+ }
+ 
+-async function saveImageFromUrl(rawUrl) {
++async function saveImageFromUrl(rawUrl, suggestedName) {
+   const { buffer, mimeType } = (await resourceBufferFromUrl(rawUrl)) as any
+   const extension = extensionForMimeType(mimeType) || '.png'
+   // Generated-image URLs (fal.media etc.) usually end in an extensionless
+   // content hash. Keep the name but always guarantee an extension — without
+   // one Windows saves an unopenable "All Files" blob (#image18 report).
+-  const baseName = filenameFromUrl(rawUrl, `image${extension}`)
++  const suggestedBaseName = typeof suggestedName === 'string'
++    ? suggestedName.trim().split(/[\\/]/).filter(Boolean).pop()
++    : ''
++  const baseName = suggestedBaseName || filenameFromUrl(rawUrl, `image${extension}`)
+   const fallbackName = path.extname(baseName) ? baseName : `${baseName}${extension}`
+ 
+   let downloadsDir = ''
+@@ -15479,7 +15482,9 @@ registerSaveDialogIpc(ipcMain, {
+ 
+ ipcMain.handle('hermes:saveGatewayFile', (_event, payload) => saveGatewayFile(payload))
+ 
+-ipcMain.handle('hermes:saveImageFromUrl', (_event, url) => saveImageFromUrl(String(url || '')))
++ipcMain.handle('hermes:saveImageFromUrl', (_event, url, suggestedName) =>
++  saveImageFromUrl(String(url || ''), typeof suggestedName === 'string' ? suggestedName : undefined)
++)
+ 
+ // The custom context menu's edit verbs. They act on the SENDER's focused
+ // element, so the renderer restores focus to the editable before invoking.
+diff --git a/apps/desktop/electron/preload.ts b/apps/desktop/electron/preload.ts
+index 62825ed474..852fa91a9d 100644
+--- a/apps/desktop/electron/preload.ts
++++ b/apps/desktop/electron/preload.ts
+@@ -401,7 +401,7 @@ contextBridge.exposeInMainWorld('hermesDesktop', {
+   writeClipboard: text => ipcRenderer.invoke('hermes:writeClipboard', text),
+   readClipboard: () => ipcRenderer.invoke('hermes:readClipboard'),
+   saveGatewayFile: payload => ipcRenderer.invoke('hermes:saveGatewayFile', payload),
+-  saveImageFromUrl: url => ipcRenderer.invoke('hermes:saveImageFromUrl', url),
++  saveImageFromUrl: (url, suggestedName) => ipcRenderer.invoke('hermes:saveImageFromUrl', url, suggestedName),
+   contextMenuEdit: command => ipcRenderer.invoke('hermes:context-menu:edit', command),
+   contextMenuCopyImage: () => ipcRenderer.invoke('hermes:context-menu:copy-image'),
+   contextMenuSpellcheck: action => ipcRenderer.invoke('hermes:context-menu:spellcheck', action),
+diff --git a/apps/desktop/src/components/chat/generated-image-result.tsx b/apps/desktop/src/components/chat/generated-image-result.tsx
+index 06f3f8e15f..06815b3c4b 100644
+--- a/apps/desktop/src/components/chat/generated-image-result.tsx
++++ b/apps/desktop/src/components/chat/generated-image-result.tsx
+@@ -1,5 +1,6 @@
+ 'use client'
+ 
++import { useAuiState } from '@assistant-ui/react'
+ import { useStore } from '@nanostores/react'
+ import { type FC, useState } from 'react'
+ 
+@@ -9,8 +10,12 @@ import { DiffusionCanvas } from '@/components/chat/image-generation-placeholder'
+ import { ImageActionButton, ImageLightbox } from '@/components/chat/zoomable-image'
+ import { useImageDownload } from '@/hooks/use-image-download'
+ import { useMediaImage } from '@/hooks/use-media-image'
+-import { useI18n } from '@/i18n'
+-import { generatedImageDimensionsFromResult, generatedImageFromResult } from '@/lib/generated-images'
++import { translateNow, useI18n } from '@/i18n'
++import {
++  generatedImageDimensionsFromResult,
++  generatedImageFileNameFromParts,
++  generatedImageFromResult
++} from '@/lib/generated-images'
+ import {
+   downloadGatewayMediaFile,
+   type GatewayFileOrigin,
+@@ -61,6 +66,16 @@ async function sessionFileOrigin(storedSessionId: null | string, runtimeId: null
+   }
+ }
+ 
++/** The enclosing assistant message's parts, or undefined outside an AuiProvider (standalone renders, tests).
++ *  The throw happens before any hook runs, so the hook order stays stable either way. */
++function useMessageParts(): unknown {
++  try {
++    return useAuiState(s => s.message.content)
++  } catch {
++    return undefined
++  }
++}
++
+ export const GeneratedImage: FC<{ aspectRatio?: string; result?: unknown }> = ({ aspectRatio, result }) => {
+   const { t } = useI18n()
+   const copy = t.desktop
+@@ -74,10 +89,12 @@ export const GeneratedImage: FC<{ aspectRatio?: string; result?: unknown }> = ({
+   const { src, loaded, failed } = media
+   const [canvasGone, setCanvasGone] = useState<string | null>(null)
+   const [lightboxOpen, setLightboxOpen] = useState<string | null>(null)
+-  const { download, saving } = useImageDownload(src)
+   const view = useSessionView()
+   const storedSessionId = useStore(view.$storedId)
+   const runtimeId = useStore(view.$runtimeId)
++  const generatedMessageParts = useMessageParts()
++  const canonicalName = generatedImageFileNameFromParts(result, Array.isArray(generatedMessageParts) ? generatedMessageParts : [])
++  const { download, saving } = useImageDownload(src, canonicalName || (image && !/^data:/i.test(image) ? mediaName(image) : undefined))
+ 
+   // Completed but no usable image (generation failed): the agent's prose carries
+   // the explanation, so render nothing here.
+@@ -144,7 +161,7 @@ export const GeneratedImage: FC<{ aspectRatio?: string; result?: unknown }> = ({
+             type="button"
+           >
+             <img
+-              alt="Generated image"
++              alt={translateNow('settings.misc.genImageAlt')}
+               className={cn(
+                 'absolute inset-0 size-full object-contain opacity-0 transition-opacity duration-500 ease-out',
+                 loaded && 'opacity-100'
+@@ -162,7 +179,7 @@ export const GeneratedImage: FC<{ aspectRatio?: string; result?: unknown }> = ({
+       </span>
+       {src && (
+         <ImageLightbox
+-          alt="Generated image"
++          alt={translateNow('settings.misc.genImageAlt')}
+           copy={copy}
+           onClick={download}
+           onOpenChange={open => setLightboxOpen(open ? media.key : null)}
+diff --git a/apps/desktop/src/global.d.ts b/apps/desktop/src/global.d.ts
+index 0733495906..0b73f2009d 100644
+--- a/apps/desktop/src/global.d.ts
++++ b/apps/desktop/src/global.d.ts
+@@ -430,7 +430,7 @@ declare global {
+         /** The chat the clip belongs to: its `/workspace` is that session's sandbox. */
+         sessionId?: string
+       }) => Promise<string>
+-      saveImageFromUrl: (url: string) => Promise<boolean>
++      saveImageFromUrl: (url: string, suggestedName?: string) => Promise<boolean>
+       /** Edit verb against the window's focused element (the custom context
+        *  menu's Cut/Copy/Paste/Select all). */
+       contextMenuEdit?: (command: 'copy' | 'cut' | 'paste' | 'selectAll') => Promise<void>
+diff --git a/apps/desktop/src/hooks/use-image-download.ts b/apps/desktop/src/hooks/use-image-download.ts
+index ad074ee903..e70f74ab8e 100644
+--- a/apps/desktop/src/hooks/use-image-download.ts
++++ b/apps/desktop/src/hooks/use-image-download.ts
+@@ -10,7 +10,7 @@ function isMissingIpcHandler(error: unknown): boolean {
+   return message.includes("No handler registered for 'hermes:saveImageFromUrl'")
+ }
+ 
+-async function startBrowserDownload(src: string) {
++async function startBrowserDownload(src: string, preferredName?: string) {
+   const response = await fetch(src)
+ 
+   if (!response.ok) {
+@@ -18,12 +18,12 @@ async function startBrowserDownload(src: string) {
+   }
+ 
+   const blob = await response.blob()
+-  downloadBlob(blob, downloadFilename(src, blob.type))
++  downloadBlob(blob, downloadFilename(src, blob.type, preferredName))
+ }
+ 
+ /** Save an image to disk via the desktop IPC bridge, falling back to a browser
+  *  download when the handler is unavailable (older shell / web preview). */
+-export function useImageDownload(src?: string) {
++export function useImageDownload(src?: string, preferredName?: string) {
+   const { t } = useI18n()
+   const copy = t.desktop
+   const [saving, setSaving] = useState(false)
+@@ -37,18 +37,18 @@ export function useImageDownload(src?: string) {
+ 
+     try {
+       if (window.hermesDesktop?.saveImageFromUrl) {
+-        if (await window.hermesDesktop.saveImageFromUrl(src)) {
+-          notify({ kind: 'success', title: copy.imageSaved, message: imageFilename(src) })
++        if (await window.hermesDesktop.saveImageFromUrl(src, preferredName)) {
++          notify({ kind: 'success', title: copy.imageSaved, message: imageFilename(src, preferredName) })
+         }
+ 
+         return
+       }
+ 
+-      await startBrowserDownload(src)
++      await startBrowserDownload(src, preferredName)
+     } catch (error) {
+       if (isMissingIpcHandler(error)) {
+         try {
+-          await startBrowserDownload(src)
++          await startBrowserDownload(src, preferredName)
+           notify({ kind: 'info', title: copy.downloadStarted, message: copy.restartToUseSaveImage })
+         } catch (fallbackError) {
+           notifyError(fallbackError, copy.restartToSaveImages)
+@@ -61,7 +61,7 @@ export function useImageDownload(src?: string) {
+     } finally {
+       setSaving(false)
+     }
+-  }, [copy, saving, src])
++  }, [copy, preferredName, saving, src])
+ 
+   return { download, saving }
+ }
+diff --git a/apps/desktop/src/lib/download.ts b/apps/desktop/src/lib/download.ts
+index a397e00177..3613af7a89 100644
+--- a/apps/desktop/src/lib/download.ts
++++ b/apps/desktop/src/lib/download.ts
+@@ -13,7 +13,13 @@ const KNOWN_IMAGE_EXTENSION_RE = /\.(?:apng|avif|bmp|gif|ico|jpe?g|png|svg|tiff?
+ // release it only once the transfer has had ample time to start.
+ const BLOB_URL_TTL_MS = 60_000
+ 
+-export function imageFilename(src?: string): string {
++export function imageFilename(src?: string, preferredName?: string): string {
++  const preferred = preferredName?.trim().split(/[\\/]/).filter(Boolean).pop()
++
++  if (preferred) {
++    return preferred
++  }
++
+   if (!src) {
+     return 'image'
+   }
+@@ -29,8 +35,8 @@ export function imageFilename(src?: string): string {
+  *  etc.) often end in an extensionless content hash — without an extension the
+  *  OS save dialog shows "All Files" and the saved file won't open by
+  *  double-click, so append one derived from the blob's MIME type. */
+-export function downloadFilename(src: string, mimeType?: string): string {
+-  const base = imageFilename(src)
++export function downloadFilename(src: string, mimeType?: string, preferredName?: string): string {
++  const base = imageFilename(src, preferredName)
+ 
+   if (KNOWN_IMAGE_EXTENSION_RE.test(base)) {
+     return base
+diff --git a/apps/desktop/src/lib/generated-images.test.ts b/apps/desktop/src/lib/generated-images.test.ts
+index 8c934a5e78..1298377efc 100644
+--- a/apps/desktop/src/lib/generated-images.test.ts
++++ b/apps/desktop/src/lib/generated-images.test.ts
+@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
+ import {
+   dedupeGeneratedImageEchoesInParts,
+   generatedImageEchoSources,
++  generatedImageFileNameFromParts,
+   generatedImageFromResult,
+   stripGeneratedImageEchoes
+ } from './generated-images'
+@@ -168,6 +169,36 @@ describe('dedupeGeneratedImageEchoesInParts', () => {
+     expect(dedupeGeneratedImageEchoesInParts(parts)).toEqual(parts)
+   })
+ 
++  it('strips the canonical library filename when the tool result still has its generated id filename', () => {
++    const parts = [
++      { text: '[Image: image_000001.png](#media:%2Froot%2F.hermes%2Fimages%2Fgenerated%2Fimage_000001.png)', type: 'text' as const },
++      {
++        result: { image: '/home/user/.hermes/images/generated/image_ABCD1234.png', image_id: 'ABCD1234', success: true },
++        toolName: 'image_generate',
++        type: 'tool-call' as const
++      },
++      {
++        result: { images: [{ file_name: 'image_000001.png', image_id: 'ABCD1234' }], success: true },
++        toolName: 'image_library',
++        type: 'tool-call' as const
++      }
++    ]
++
++    expect(generatedImageFileNameFromParts(parts[1].result, parts)).toBe('image_000001.png')
++    expect(dedupeGeneratedImageEchoesInParts(parts)).toEqual([
++      {
++        result: { image: '/home/user/.hermes/images/generated/image_ABCD1234.png', image_id: 'ABCD1234', success: true },
++        toolName: 'image_generate',
++        type: 'tool-call'
++      },
++      {
++        result: { images: [{ file_name: 'image_000001.png', image_id: 'ABCD1234' }], success: true },
++        toolName: 'image_library',
++        type: 'tool-call'
++      }
++    ])
++  })
++
+   it('keeps the MEDIA: attachment link when it references a different file than the generation (#80621)', () => {
+     const parts = [
+       {
+diff --git a/apps/desktop/src/lib/generated-images.ts b/apps/desktop/src/lib/generated-images.ts
+index c8989cd2d9..870b8577bd 100644
+--- a/apps/desktop/src/lib/generated-images.ts
++++ b/apps/desktop/src/lib/generated-images.ts
+@@ -68,6 +68,32 @@ export function generatedImageFromResult(result: unknown): string | null {
+   return stringFields(record, DISPLAY_KEYS)[0] ?? null
+ }
+ 
++export function generatedImageFileNameFromParts(result: unknown, parts: readonly ToolLike[]): string | null {
++  const generated = recordFromUnknown(result)
++  const imageId = typeof generated?.image_id === 'string' ? generated.image_id : ''
++
++  if (!imageId) {
++    return null
++  }
++
++  for (const part of parts) {
++    if (part.type !== 'tool-call' || part.toolName !== 'image_library') {
++      continue
++    }
++
++    const library = recordFromUnknown(part.result)
++    const images = Array.isArray(library?.images) ? library.images : []
++    const match = images.map(recordFromUnknown).find(image => image?.image_id === imageId)
++    const fileName = typeof match?.file_name === 'string' ? match.file_name : ''
++
++    if (fileName && !fileName.includes('/') && !fileName.includes('\\')) {
++      return fileName
++    }
++  }
++
++  return null
++}
++
+ /** Image backends can report decoded PNG geometry (`pixel_size`) separately from the requested `size`.
+  * Never use requested_size/size or aspect_ratio as intrinsic metadata. */
+ export function generatedImageDimensionsFromResult(result: unknown): MediaImageDimensions | undefined {
+@@ -88,12 +114,52 @@ export function generatedImageEchoSources(parts: readonly ToolLike[]): string[]
+   // Runs on every streamed tool event over the whole timeline; skip the
+   // per-part array allocations for the (usual) rows that are not image results.
+   const sources: string[] = []
++  const generatedById = new Map<string, string[]>()
+ 
+   for (const part of parts) {
+     const result = imageResult(part)
+ 
+     if (result) {
+-      sources.push(...stringFields(result, ECHO_KEYS))
++      const paths = stringFields(result, ECHO_KEYS)
++      sources.push(...paths)
++      const imageId = typeof result.image_id === 'string' ? result.image_id : ''
++
++      if (imageId && paths.length) {
++        generatedById.set(imageId, paths)
++      }
++    }
++  }
++
++  // The library assigns a stable numbered name after image_generate has
++  // returned its temporary image_<ID> path. A later MEDIA: echo therefore has
++  // a different string path despite being the very same generated file. Join
++  // the two tool results by image_id, then add the canonical path as an alias.
++  if (generatedById.size) {
++    for (const part of parts) {
++      if (part.type !== 'tool-call' || part.toolName !== 'image_library') {
++        continue
++      }
++
++      const result = recordFromUnknown(part.result)
++      const images = Array.isArray(result?.images) ? result.images : []
++
++      for (const entry of images) {
++        const image = recordFromUnknown(entry)
++        const imageId = typeof image?.image_id === 'string' ? image.image_id : ''
++        const fileName = typeof image?.file_name === 'string' ? image.file_name : ''
++
++        if (!imageId || !fileName || fileName.includes('/') || fileName.includes('\\')) {
++          continue
++        }
++
++        for (const source of generatedById.get(imageId) ?? []) {
++          if (/^https?:/i.test(source)) {
++            continue
++          }
++
++          sources.push(source.replace(/[^/\\]+$/, fileName))
++        }
++      }
+     }
+   }
+ 

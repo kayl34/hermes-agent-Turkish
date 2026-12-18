@@ -1,0 +1,38 @@
+{
+  "name": "Hermes Agent Turkish Language Pack",
+  "repository": "hermes-agent-turkish",
+  "version": "1.0.6",
+  "hermes_agent": {
+    "supported": "v1.0.6",
+    "commit": "bfc3c81",
+    "upstream": "https://github.com/NousResearch/hermes-agent"
+  },
+  "license": "MIT",
+  "price": "free",
+  "credit": "İlkay Engin — Kayl Turkish",
+  "affiliation": "Independent community work; not affiliated with or endorsed by Nous Research.",
+  "language": "tr",
+  "pack": {
+    "file": "pack/tr.desktop.yaml",
+    "keys": 7759,
+    "surface": "desktop"
+  },
+  "patches": [
+    "0001-image-filename",
+    "0002-localizable-strings",
+    "0003-plugin-tr-bundles",
+    "0004-pack-placeholder-arrays",
+    "0005-pack-placeholder-lists",
+    "0006-crash-notice-wait-locale",
+    "0007-mcp-health-wait-locale"
+  ],
+  "platforms": {
+    "windows-10-11-x64": "Kur.bat/Kaldir.bat and pack tested on a Hermes v1.0.6 install; Desktop source patches + build tested; not run on a separate stock (prebuilt) install",
+    "linux": "language pack served by a Hermes v1.0.6 backend: tested; install.sh tried in a temp folder only; Desktop build not tested",
+    "macos": "not tested"
+  },
+  "install": {
+    "windows": "Kur.bat",
+    "uninstall": "Kaldir.bat"
+  }
+}
