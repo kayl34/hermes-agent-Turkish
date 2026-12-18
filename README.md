@@ -54,4 +54,17 @@ It never reads or changes your chats, memory, `config.yaml`, API keys, tokens or
 - This package: MIT, © 2026 İlkay Engin — Kayl Turkish (see `LICENSE`).
 - Hermes Agent: MIT, © 2025 Nous Research. The original license, including its notice about third-party credentials for forks,
   is in `HERMES-AGENT-LICENSE.txt` and must be kept with every copy. All credit for Hermes Agent goes to its original developers.
-- Translation and development credit: **İlkay Engin — Kayl Turkish**.
+- Translation and development credit: **İlkay Engin — Kayl Turkish**
+## Disclaimer and testing limitations
+
+This is a free, independent community project distributed under the MIT License.
+
+The software is provided "AS IS", without warranties of any kind. To the extent permitted by applicable law, the developer accepts no liability for damages, data loss, compatibility issues or service interruptions arising from its use.
+
+Users should back up their data before installation.
+
+Installation and uninstallation were tested on Windows 10 using a clean Hermes Agent v1.0.6 source build. Windows 11, Microsoft Store/MSIX and official prebuilt installers have not been independently tested.
+
+With the user's consent, the Windows installer may modify the language setting in `config.yaml`.
+
+No guarantee of future compatibility, updates or technical support is provided.
