@@ -54,3 +54,16 @@ Sohbetlerinize, hafızanıza, `config.yaml`, API anahtarlarına, tokenlara ve sk
 - Bu paket: MIT, © 2026 İlkay Engin — Kayl Turkish (`LICENSE`).
 - Hermes Agent: MIT, © 2025 Nous Research. Özgün lisans (fork'lar için üçüncü taraf kimlik bilgisi notu dahil) `HERMES-AGENT-LICENSE.txt` dosyasındadır ve paketin her kopyasıyla birlikte kalmalıdır. Hermes Agent'ın tüm hakları özgün geliştiricilerine aittir.
 - Çeviri ve geliştirme kredisi: **İlkay Engin — Kayl Turkish**.
+## Sorumluluk reddi ve test sınırları
+
+Bu yazılım MIT lisansı altında ücretsiz olarak sunulan bağımsız bir topluluk çalışmasıdır.
+
+Yazılım olduğu gibi, herhangi bir garanti verilmeden sunulmaktadır. Yürürlükteki yasaların izin verdiği ölçüde geliştirici, kullanımdan doğan zararlardan sorumlu değildir.
+
+Kurulumdan önce verilerinizi yedekleyiniz.
+
+Windows 10 üzerinde Hermes v1.0.6 kaynak derlemesiyle test edilmiştir. Windows 11, MSIX ve hazır kurulum paketleri henüz test edilmemiştir.
+
+Kullanıcının onayıyla kurucu, config.yaml dosyasındaki dil ayarını değiştirebilir.
+
+Gelecekteki uyumluluk, güncelleme ve teknik destek garanti edilmez.
